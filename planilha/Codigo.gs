@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Recebe os pedidos de orçamento do site da Nunes Marcenaria e grava cada um
  * como uma linha nova na aba "Pedidos" desta planilha, na hora do envio.
  * A imagem da simulação, quando existe, vai para uma pasta no Google Drive
@@ -40,11 +40,18 @@ function doGet() {
   return resposta({ ok: true, mensagem: "Planilha de pedidos da Nunes Marcenaria no ar." });
 }
 
+/* Rode esta função uma vez pelo editor para criar a aba e autorizar o acesso. */
+function prepararPlanilha() {
+  pegarAba();
+  const pastas = DriveApp.getFoldersByName(PASTA_SIMULACOES);
+  if (!pastas.hasNext()) DriveApp.createFolder(PASTA_SIMULACOES);
+}
+
 function pegarAba() {
   const planilha = SpreadsheetApp.getActiveSpreadsheet();
   let aba = planilha.getSheetByName(ABA);
   if (!aba) {
-    aba = planilha.insertSheet(ABA);
+    aba = planilha.insertSheet(ABA, 0);
     aba.appendRow(CABECALHO);
     aba.setFrozenRows(1);
     aba.getRange(1, 1, 1, CABECALHO.length).setFontWeight("bold");
