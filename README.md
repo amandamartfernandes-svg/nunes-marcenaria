@@ -1,0 +1,16 @@
+# Nunes Marcenaria
+
+Site da Nunes Marcenaria, de móveis planejados na Grande Vitória (ES), feito em React sem etapa de build. As páginas são Início, Projetos, Como trabalhamos, Projete no seu espaço, Orçamento e Nossa história.
+
+## Arquivos
+
+- `index.html`: página que carrega o React e os scripts
+- `app.js`: o app em React (React 18 com htm)
+- `desenho.js`: desenho dos móveis em canvas, usado no topo e na simulação
+- `estilo.css`: estilos do site
+- `fotos/`: fotos dos projetos, tiradas do Instagram @nuness.marcenaria
+- `planilha/`: script que grava os pedidos de orçamento numa planilha do Google, com o passo a passo no `LEIA-ME.md`
+
+## Como publicar
+
+O site roda direto no GitHub Pages, a partir da branch `main`. Para os pedidos irem para a planilha, siga o `planilha/LEIA-ME.md` e coloque o endereço do script em `PLANILHA_URL`, no começo do `app.js`.
