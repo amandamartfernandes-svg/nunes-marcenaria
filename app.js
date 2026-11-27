@@ -7,6 +7,9 @@ const WHATSAPP = "5527998986297";
 /* Endereço do Apps Script que grava os pedidos na planilha do Google (ver planilha/LEIA-ME.md).
    Enquanto estiver vazio, o formulário só monta a mensagem para o WhatsApp. */
 const PLANILHA_URL = "https://script.google.com/macros/s/AKfycbxbq6jMrzTOk9GAMuS_Y672CVZAHc2EVTrwyzlpk9mruaa8oU9oR-Cggy7W0qW98Ga7/exec";
+const SITE_OFICIAL = "https://amandamartfernandes-svg.github.io/nunes-marcenaria/";
+/* No protótipo do Claude a página não pode enviar dados para fora, então o envio só funciona no site publicado. */
+const NO_PROTOTIPO = /claude/i.test(location.hostname);
 const ROOMS = ["Cozinha", "Quarto", "Banheiro", "Sala", "Closet", "Escritório", "Lavanderia"];
 const PAGES = [
   ["inicio", "Início"], ["projetos", "Projetos"], ["como-trabalhamos", "Como trabalhamos"],
@@ -328,7 +331,7 @@ function Orcamento({ anexo }) {
   useEffect(() => { if (anexo && !amb.includes(anexo.piece.room)) setAmb(a => [...a, anexo.piece.room]); }, [anexo]);
   useEffect(() => { if (msg && resultRef.current) resultRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msg]);
 
-  const enviar = e => {
+  const enviar = (e, abrirWhats = false) => {
     e.preventDefault();
     const falta = [];
     if (!f.nome.trim()) falta.push("nome");
@@ -345,11 +348,16 @@ function Orcamento({ anexo }) {
     if (f.obs.trim()) L.push("Detalhes: " + f.obs.trim());
     if (anexo) L.push(`Fiz uma simulação no site: ${anexo.piece.n.toLowerCase()} em ${anexo.fin.toLowerCase()}${anexo.led ? ", com LED" : ""}. Envio a imagem em seguida.`);
     if (arquivos) L.push(`Tenho ${arquivos} arquivo(s) do ambiente para enviar.`);
-    setMsg(L.join("\n"));
+    const texto = L.join("\n");
+    setMsg(texto);
+    /* A janela do WhatsApp abre ainda dentro do clique, senão o navegador bloqueia. */
+    if (abrirWhats) window.open(linkWhats(texto), "_blank", "noopener");
     salvarNaPlanilha();
   };
+  const linkWhats = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
   const salvarNaPlanilha = () => {
     if (isca) return;
+    if (NO_PROTOTIPO) { setPlanilha("prototipo"); return; }
     if (!PLANILHA_URL) { setPlanilha("sem-config"); return; }
     setPlanilha("enviando");
     const dados = new URLSearchParams({
@@ -365,9 +373,10 @@ function Orcamento({ anexo }) {
   };
   const avisoPlanilha = {
     enviando: "Salvando o pedido…",
-    salvo: "Pedido recebido. A Nunes já tem os seus dados e vai chamar no WhatsApp informado.",
+    salvo: "Recebemos o seu pedido e vamos chamar você no WhatsApp informado. Se preferir adiantar a conversa, fale com a gente agora pelo WhatsApp.",
     erro: "Não foi possível registrar o pedido agora. Mande a mensagem abaixo pelo WhatsApp que a gente responde por lá.",
-    "sem-config": "Protótipo: a planilha de pedidos ainda não foi conectada, então o pedido vira só a mensagem abaixo.",
+    "sem-config": "A planilha de pedidos ainda não foi conectada, então o pedido vira só a mensagem abaixo.",
+    prototipo: "Este é o protótipo dentro do Claude, que não consegue enviar dados para fora. Para o pedido ir para a planilha, teste no site publicado.",
   }[planilha];
   const copiar = () => {
     navigator.clipboard.writeText(msg).then(() => { setCopiado("Copiada"); setTimeout(() => setCopiado("Copiar mensagem"), 1800); })
@@ -405,18 +414,24 @@ function Orcamento({ anexo }) {
         <div className="f full"><label htmlFor="fotos">Fotos ou planta do ambiente <span className="hint">(opcional)</span></label><input id="fotos" type="file" accept="image/*,.pdf" multiple onChange=${e => setArquivos(e.target.files.length)} /></div>
         <div className="f full"><label htmlFor="obs">Conte mais <span className="hint">(cores, referências, o que não pode faltar)</span></label><textarea ...${campo("obs")} placeholder="Ex.: cozinha em L com torre quente e armário aéreo até o teto"></textarea></div>
         <input type="text" name="site" tabIndex="-1" autoComplete="off" aria-hidden="true" value=${isca} onChange=${e => setIsca(e.target.value)} style=${{ position: "absolute", left: "-9999px", width: "1px", height: "1px" }} />
-        <div className="submit full"><button className="btn" type="submit" disabled=${planilha === "enviando"}>Enviar pedido de orçamento <span className="arrow">→</span></button><small>Respondemos pelo WhatsApp informado.</small></div>
+        <div className="submit full">
+          <button className="btn" type="submit" disabled=${planilha === "enviando"}>Enviar pedido de orçamento <span className="arrow">→</span></button>
+          <button className="btn ghost" type="button" disabled=${planilha === "enviando"} onClick=${e => enviar(e, true)}>Enviar e falar no WhatsApp</button>
+        </div>
+        <p className="hint full" style=${{ marginTop: "-8px" }}>Os dois botões registram o seu pedido. O segundo também abre o WhatsApp da Nunes com a mensagem pronta.</p>
         ${erro && html`<p className="err full">${erro}</p>`}
         ${msg && html`
-          <div className="result full" ref=${resultRef}>
-            <strong>${planilha === "salvo" ? "Pedido enviado" : "Pedido montado"}</strong>
-            ${avisoPlanilha && html`<p className="hint" role="status">${avisoPlanilha}</p>`}
-            <p className="hint">Se quiser adiantar a conversa, mande também esta mensagem pelo WhatsApp.</p>
-            <pre ref=${msgRef}>${msg}</pre>
+          <div className="result full" ref=${resultRef} role="status">
+            <strong>${planilha === "salvo" ? "Pedido enviado" : planilha === "enviando" ? "Enviando o pedido…" : "Pedido montado"}</strong>
+            ${avisoPlanilha && html`<p className="hint">${avisoPlanilha}</p>`}
+            ${planilha === "prototipo" && html`<p><a href=${SITE_OFICIAL + "#orcamento"} target="_blank" rel="noopener">Abrir o site publicado</a></p>`}
             <div className="row">
-              <button className="btn small" type="button" onClick=${copiar}>${copiado}</button>
-              <a className="btn small ghost" href=${`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">Abrir no WhatsApp</a>
+              <a className=${"btn small" + (planilha === "salvo" ? "" : " ghost")} href=${linkWhats(msg)} target="_blank" rel="noopener">Continuar no WhatsApp</a>
+              <button className="btn small ghost" type="button" onClick=${copiar}>${copiado}</button>
             </div>
+            ${planilha === "salvo"
+              ? html`<details><summary className="hint">Ver a mensagem</summary><pre ref=${msgRef}>${msg}</pre></details>`
+              : html`<pre ref=${msgRef}>${msg}</pre>`}
           </div>`}
       </form>
     </div>`;
