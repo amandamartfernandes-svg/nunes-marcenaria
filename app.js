@@ -7,7 +7,7 @@ const WHATSAPP = "5527998986297";
 /* Endereço do Apps Script que grava os pedidos na planilha do Google (ver planilha/LEIA-ME.md).
    Enquanto estiver vazio, o formulário só monta a mensagem para o WhatsApp. */
 const PLANILHA_URL = "https://script.google.com/macros/s/AKfycbxbq6jMrzTOk9GAMuS_Y672CVZAHc2EVTrwyzlpk9mruaa8oU9oR-Cggy7W0qW98Ga7/exec";
-const SITE_OFICIAL = "https://amandamartfernandes-svg.github.io/nunes-marcenaria/";
+const SITE_OFICIAL = "https://nunes-marcenaria.netlify.app/";
 /* No protótipo do Claude a página não pode enviar dados para fora, então o envio só funciona no site publicado. */
 const NO_PROTOTIPO = /claude/i.test(location.hostname);
 const ROOMS = ["Cozinha", "Quarto", "Banheiro", "Sala", "Closet", "Escritório", "Lavanderia"];

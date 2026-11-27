@@ -13,4 +13,6 @@ Site da Nunes Marcenaria, de móveis planejados na Grande Vitória (ES), feito e
 
 ## Como publicar
 
-O site roda direto no GitHub Pages, a partir da branch `main`. Para os pedidos irem para a planilha, siga o `planilha/LEIA-ME.md` e coloque o endereço do script em `PLANILHA_URL`, no começo do `app.js`.
+O site está em https://nunes-marcenaria.netlify.app e o Netlify publica sozinho a cada mudança na branch `main`. Ao mudar `app.js`, `desenho.js` ou `estilo.css`, aumente o número `?v=` no `index.html`.
+
+Os pedidos de orçamento vão para uma planilha do Google. O passo a passo está em `planilha/LEIA-ME.md`, e o endereço do script fica em `PLANILHA_URL`, no começo do `app.js`.
